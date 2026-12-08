@@ -1,0 +1,9 @@
+<%@ page pageEncoding="UTF-8" %>
+              <tr data-x="${point.x}" data-y="${point.y}" data-r="${point.r}" data-hit="${point.hit}">
+                <td>${point.x}</td>
+                <td>${point.y}</td>
+                <td>${point.r}</td>
+                <td class="${point.hit ? 'hit-true' : 'hit-false'}">
+                  ${point.hit ? 'Попадание' : 'Промах'}
+                </td>
+              </tr>

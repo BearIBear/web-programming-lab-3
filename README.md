@@ -2,25 +2,25 @@
 
 Замалин Михаил Константинович, P3207, вариант 654312
 
-## Сборка
+[Отчёт по лабораторной работе](Web_Lab_3_Zamalin_654312.pdf)
 
-Нужны JDK 17 или 21, Maven 3.9 и [WildFly 35.0.1.Final](https://www.wildfly.org/downloads/index.html). Сервлеты и теги JSTL предоставляет WildFly.
+## Запуск на Гелиосе
 
-```sh
-mvn clean package
-```
-
-Готовый архив находится в `target/lab3.war`.
-
-## Запуск WildFly
-
-В Linux, macOS или на Гелиосе укажи путь к распакованному WildFly и передай `portbase` первым аргументом. `8237` в примере использован для локальной проверки. На Гелиосе подставь выданное значение.
+Для запуска нужны Java 17 или 21 и распакованный [WildFly 35.0.1.Final](https://www.wildfly.org/downloads/index.html). В репозитории есть готовый `lab3.war`. Команды выполняются в терминале Гелиоса.
 
 ```sh
-JBOSS_HOME="$HOME/wildfly-35.0.1.Final" sh start-wildfly.sh 8237
+git clone https://github.com/BearIBear/web-programming-lab-3.git
+cd web-programming-lab-3
+env JBOSS_HOME="$HOME/wildfly-35.0.1.Final" sh start-wildfly.sh 8237
 ```
 
-Открой `http://localhost:8237/lab3/`. Параметр `-b 0.0.0.0` открывает HTTP-слушатель на всех интерфейсах. Остальные слушатели привязаны к `127.0.0.1`. Сценарий создаёт отдельный экземпляр standalone в каталоге `.wildfly/` и кладёт в него WAR.
+Вместо `8237` подставь выданный `portbase`, а в `JBOSS_HOME` укажи папку WildFly. На самом сервере приложение доступно по `http://localhost:8237/lab3/` с твоим портом. Скрипт создаёт отдельный экземпляр standalone в `.wildfly/` и развёртывает WAR. HTTP-слушатель привязан к `0.0.0.0`, остальные слушатели к `127.0.0.1`.
+
+Для запуска в фоне используй `nohup`, подставив те же значения пути и порта. Вывод сервера будет в `wildfly.log`.
+
+```sh
+nohup env JBOSS_HOME="$HOME/wildfly-35.0.1.Final" sh start-wildfly.sh 8237 > wildfly.log 2>&1 &
+```
 
 | Слушатель | Порт по умолчанию в сценарии | Как указать свой порт |
 | --- | --- | --- |
@@ -30,28 +30,24 @@ JBOSS_HOME="$HOME/wildfly-35.0.1.Final" sh start-wildfly.sh 8237
 | Восстановление транзакций | `portbase + 3` | `WILDFLY_TX_RECOVERY_PORT` |
 | Состояние транзакций | `portbase + 4` | `WILDFLY_TX_STATUS_PORT` |
 
-Готовый `lab3.war` можно положить в `target/` и запустить той же командой без сборки на сервере. На Гелиосе распакуй проект в домашний каталог. Для запуска после выхода из SSH используй `nohup` из оболочки `sh`, подставив свой `PORTBASE`.
-
-```sh
-nohup env JBOSS_HOME="$HOME/wildfly-35.0.1.Final" sh start-wildfly.sh "$PORTBASE" > wildfly.log 2>&1 &
-```
-
-Для доступа с компьютера через SSH пробрось порт и оставь это окно терминала открытым. Здесь `8237` также служит примером удалённого порта.
-
-```sh
-ssh -p 2222 -N -L 8080:127.0.0.1:8237 s502718@helios.cs.ifmo.ru
-```
-
-При таком пробросе приложение открывается по адресу `http://localhost:8080/lab3/`.
-
 Для локального запуска в PowerShell на свободном WildFly без настройки портов можно скопировать WAR в штатный каталог развёртывания. `JBOSS_HOME` должен указывать на распакованный сервер.
 
 ```powershell
-Copy-Item target\lab3.war "$env:JBOSS_HOME\standalone\deployments\"
+Copy-Item lab3.war "$env:JBOSS_HOME\standalone\deployments\"
 & "$env:JBOSS_HOME\bin\standalone.bat" -b 0.0.0.0 -bmanagement=127.0.0.1
 ```
 
 В этом случае адрес будет `http://localhost:8080/lab3/`.
+
+## Сборка после изменений
+
+Для сборки из исходников нужны JDK 17 или 21 и Maven 3.9.
+
+```sh
+mvn clean package
+```
+
+Собранный WAR будет в `target/lab3.war`. Скрипт запуска отдаёт ему приоритет перед готовым архивом в корне репозитория.
 
 ## Как проходит проверка
 
